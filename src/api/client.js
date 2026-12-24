@@ -1,4 +1,4 @@
-const PROXY_BASE = '/apish'
+const PROXY_BASE = '/api/apish'
 
 // The API sends no CORS headers and requires a key, so the browser never calls it
 // directly. Every environment goes through a proxy that holds the key server-side:

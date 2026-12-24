@@ -11,10 +11,10 @@ export default defineConfig(({ mode }) => {
       port: 5180,
       proxy: {
         // Dev proxy keeps the API key in the Vite process, out of the browser bundle
-        '/apish': {
+        '/api/apish': {
           target: 'https://api.api.sh',
           changeOrigin: true,
-          rewrite: (p) => p.replace(/^\/apish/, ''),
+          rewrite: (p) => p.replace(/^\/api\/apish/, ''),
           configure: (proxy) => {
             proxy.on('proxyReq', (proxyReq) => {
               if (env.VITE_APISH_KEY) proxyReq.setHeader('x-api-key', env.VITE_APISH_KEY)
