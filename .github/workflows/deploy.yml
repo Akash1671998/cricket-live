@@ -35,7 +35,9 @@ jobs:
       - name: Build project
         run: npm run build
         env:
-          VITE_APISH_KEY: ${{ secrets.VITE_APISH_KEY }}
+          # No API key here on purpose: anything VITE_* is inlined into the public
+          # bundle. The key lives on the proxy; the app only needs its URL.
+          VITE_PROXY_BASE: ${{ vars.VITE_PROXY_BASE }}
           # Project site is served from /<repo>/, so assets need that prefix
           VITE_BASE: /${{ github.event.repository.name }}/
 

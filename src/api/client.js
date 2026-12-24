@@ -1,10 +1,10 @@
-const DIRECT_BASE = 'https://api.api.sh'
 const PROXY_BASE = '/apish'
-const KEY = import.meta.env.VITE_APISH_KEY
 
-// Dev goes through the Vite proxy so the key never reaches the browser bundle
-const useProxy = import.meta.env.DEV
-const BASE = useProxy ? PROXY_BASE : DIRECT_BASE
+// The API sends no CORS headers and requires a key, so the browser never calls it
+// directly. Every environment goes through a proxy that holds the key server-side:
+// dev uses the Vite proxy (vite.config.js); production uses VITE_PROXY_BASE, or a
+// same-origin /apish route when the proxy is deployed alongside the app.
+const BASE = import.meta.env.DEV ? PROXY_BASE : (import.meta.env.VITE_PROXY_BASE || PROXY_BASE)
 
 const CACHE_PREFIX = 'apish:'
 const listeners = new Set()
@@ -49,7 +49,7 @@ export class ApiError extends Error {
 }
 
 const MESSAGES = {
-  401: 'API key missing or invalid. Put your key in .env as VITE_APISH_KEY and restart the dev server.',
+  401: "API key missing or invalid. In dev, put your key in .env as VITE_APISH_KEY and restart the dev server; in production, check the key on your proxy.",
   402: 'Out of credits. The free tier gives 1,000 credits per month.',
   403: 'This key is not allowed to call the Cricbuzz endpoints.',
   404: 'Not found — that match or series id does not exist.',
@@ -70,14 +70,9 @@ export async function apish(path, params = {}, { ttl = 30_000, force = false } =
     if (cached) return { data: cached, cached: true }
   }
 
-  if (!useProxy && !KEY) {
-    throw new ApiError(MESSAGES[401], 401)
-  }
-
-  const headers = useProxy ? {} : { 'x-api-key': KEY }
   let res
   try {
-    res = await fetch(`${BASE}${path}?${qs}`, { headers })
+    res = await fetch(`${BASE}${path}?${qs}`)
   } catch {
     throw new ApiError('Network error — check your connection.', 0)
   }
