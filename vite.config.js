@@ -1,0 +1,25 @@
+import { defineConfig, loadEnv } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react()],
+    server: {
+      port: 5180,
+      proxy: {
+        // Dev proxy keeps the API key in the Vite process, out of the browser bundle
+        '/apish': {
+          target: 'https://api.api.sh',
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/apish/, ''),
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              if (env.VITE_APISH_KEY) proxyReq.setHeader('x-api-key', env.VITE_APISH_KEY)
+            })
+          },
+        },
+      },
+    },
+  }
+})
