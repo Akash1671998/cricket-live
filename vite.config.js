@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    // '/' for dev and preview; CI sets VITE_BASE to '/<repo>/' for GitHub Pages
+    base: env.VITE_BASE || '/',
     plugins: [react()],
     server: {
       port: 5180,
